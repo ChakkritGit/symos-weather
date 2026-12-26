@@ -710,7 +710,7 @@ dependencies = [
 [[package]]
 name = "symkit"
 version = "0.1.0"
-source = "git+https://github.com/ChakkritGit/SymOS?rev=2c9a9103253cf8449f6c3a28f058d535c13fcef0#2c9a9103253cf8449f6c3a28f058d535c13fcef0"
+source = "git+https://github.com/ChakkritGit/SymOS?rev=1b8aa309fc6f2a5b69431039be2b97f7011f0300#1b8aa309fc6f2a5b69431039be2b97f7011f0300"
 dependencies = [
  "cosmic-text",
  "resvg",
@@ -1021,7 +1021,7 @@ dependencies = [
 
 [[package]]
 name = "weather"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde_json",
  "symkit",

@@ -108,7 +108,7 @@ SymOS already has Weather, so nobody needs to install it. The package in
 as: one `.symapp` file, signed by its developer. Open it in Files, or in a terminal:
 
 ```sh
-symos-install --trust org.symos.weather-0.1.0.symapp
+symos-install --trust org.symos.weather-0.1.1.symapp
 ```
 
 A copy installed this way runs in a sandbox and needs SymOS 0.2: in 0.1 the sandbox keeps it from finding the weather

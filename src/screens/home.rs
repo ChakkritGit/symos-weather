@@ -215,9 +215,12 @@ impl Weather {
         column(|| {
             let beside = if wide { row } else { column };
             beside(|| {
-                let chart = canvas(|c| {
-                    let area = c.area();
-                    chart::draw(self, c.ui, area, s.report.as_deref(), s.now);
+                let chart = column(|| {
+                    canvas(|c| {
+                        let area = c.area();
+                        chart::draw(self, c.ui, area, s.report.as_deref(), s.now);
+                    })
+                    .fill_max();
                 });
                 if wide {
                     chart.width((width * 0.5).round());

@@ -2,7 +2,7 @@
   "id": "org.symos.weather",
   "name": "Weather",
   "name_th": "สภาพอากาศ",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "bin": "weather",
   "colour": "#FF9F2E",
   "permissions": ["network"]
