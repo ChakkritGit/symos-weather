@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 15.8 70 70">
+  <defs>
+    <linearGradient id="back" x2="0" y2="1"><stop stop-color="#7F8BA1"/><stop offset="1" stop-color="#626D82"/></linearGradient>
+    <linearGradient id="pane" x2="0" y2="1"><stop stop-color="#B9C3D4" stop-opacity=".82"/><stop offset="1" stop-color="#7C889D" stop-opacity=".9"/></linearGradient>
+    <clipPath id="cloud"><path d="M38 73a12.5 12.5 0 0 1-1.3-24.9a17.5 17.5 0 0 1 33.8-1.6A13.3 13.3 0 0 1 67.5 73z" transform="translate(-7 2)"/></clipPath>
+    <mask id="round" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><path d="M0 0h100v100H0z" fill="#fff"/><path d="M38 73a12.5 12.5 0 0 1-1.3-24.9a17.5 17.5 0 0 1 33.8-1.6A13.3 13.3 0 0 1 67.5 73z" transform="translate(-7 2)"/></mask>
+    <filter id="frost" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><feGaussianBlur stdDeviation="4.2"/></filter>
+  </defs>
+  <g mask="url(#round)"><path d="M38 73a12.5 12.5 0 0 1-1.3-24.9a17.5 17.5 0 0 1 33.8-1.6A13.3 13.3 0 0 1 67.5 73z" transform="translate(5 -13)" fill="url(#back)"/></g>
+  <g clip-path="url(#cloud)"><g filter="url(#frost)"><path d="M38 73a12.5 12.5 0 0 1-1.3-24.9a17.5 17.5 0 0 1 33.8-1.6A13.3 13.3 0 0 1 67.5 73z" transform="translate(5 -13)" fill="url(#back)"/></g></g>
+  <path d="M38 73a12.5 12.5 0 0 1-1.3-24.9a17.5 17.5 0 0 1 33.8-1.6A13.3 13.3 0 0 1 67.5 73z" transform="translate(-7 2)" fill="url(#pane)"/>
+</svg>

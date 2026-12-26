@@ -8,28 +8,21 @@
 ![แอปสภาพอากาศในโหมดสว่าง](docs/weather-th.png)
 
 SymKit เขียนแนวเดียวกับ Jetpack Compose และ SwiftUI แต่เป็น Rust ธรรมดา: ฟังก์ชันหนึ่งบอกว่าหน้าต่างมีอะไรทีละบรรทัด
-แล้วทำงานใหม่เมื่อมีอะไรเปลี่ยน ไม่ต้องใช้ macro และไม่ต้องส่งข้อความไปมา
+แล้วทำงานใหม่เมื่อมีอะไรเปลี่ยน
 
 ## อ่านโค้ดอย่างไร
 
-เริ่มที่ `src/view.rs` ซึ่งเป็นหน้าต่างทั้งหมดจากบนลงล่าง มีหลักคิด 5 ข้อ
+เริ่มที่ `src/screens/home.rs` ซึ่งเป็นหน้าต่างทั้งหมดจากบนลงล่าง
 
 ### 1. หน้าต่างคือชิ้นส่วนที่วางเรียงกัน
 
-`column` วางต่อกันลงมา `row` วางข้างกัน `grid` วางเป็นช่อง และ `scroll` เลื่อนได้เมื่อมีมากกว่าที่ว่าง
-
 ```rust
 column(|| {
-    self.bar();
+    self.title_bar();
     scroll(|| {
-        self.heading(&s);
-        grid(168, || {
-            self.hero(&s);
-            for card in cards {
-                self.card(card, &s, light.0);
-            }
-        })
-        .columns(2, 5);
+        self.name(&s);
+        self.tabs();
+        self.cards(&s);
         self.sheet(&s);
     });
 });
@@ -40,15 +33,21 @@ column(|| {
 ### 2. หน้าตาเขียนต่อท้ายชิ้นส่วน
 
 ```rust
-text(label).font(12.5, 17, 500).max_lines(1).centered().size(w, 30).corner_radius(15).background(t.card)
+row(|| {
+    text(place.name()).large_title().fit();
+    text(("today", "วันนี้")).large_title().secondary();
+});
 ```
 
-`theme()` มีสีของโหมดที่ผู้ใช้เลือก สว่างหรือมืด จึงไม่ต้องเขียนสองรอบ
+`large_title`, `headline`, `caption` กำหนดขนาด น้ำหนัก และระยะบรรทัดให้ `.fit()` ย่อตัวอักษรเมื่อที่ไม่พอ และแต่งต่อได้อีก
+เช่น `.headline().font_size(20).color(theme().accent)`
 
 ### 3. การคลิกแก้ค่าในโปรแกรมตรง ๆ
 
 ```rust
-tile.on_click(|| self.measure = m);
+tab(&name, i == self.shown)
+    .context_menu(|| self.place_menu(i))
+    .on_click(|| self.show(i));
 ```
 
 หน้าต่างวาดใหม่เอง ข้อความที่พิมพ์ก็เข้าไปอยู่ในตัวแปรของโปรแกรมแบบเดียวกัน
@@ -56,50 +55,51 @@ tile.on_click(|| self.measure = m);
 ```rust
 search_bar(("Search for a place", "ค้นหาสถานที่"), &mut self.search.words)
     .on_submit(|| self.add_first())
-    .popover(open, || self.results())
-    .on_dismiss(|| self.search = Search::default());
+    .popover(open, || self.results());
 ```
 
-### 4. ข้อความเขียนเป็นคู่
+### 4. ชิ้นส่วนของเราเองคือฟังก์ชันที่คืน `Node`
+
+```rust
+/// A name on a pill, one of a few of which one is shown
+pub fn tab(name: &str, shown: bool) -> Node {
+    let t = theme();
+    let tab = text(name).caption().medium().padding_horizontal(14).corner_radius(16);
+    if shown { tab.background(t.card) } else { tab.border(1, t.strong).hoverable() }
+}
+```
+
+ใส่ params ได้ตามต้องการ และคนเรียกแต่งต่อได้อีก: `tab("Bangkok", true).padding_top(8)`
+
+### 5. ภาพวาดเป็นไฟล์
+
+```rust
+icon(svg!("wind"));      // assets/icons/wind.svg
+icon(Icons::Search);     // one of the system's own
+```
+
+ถ้าเรียกชื่อที่ไม่มีไฟล์ จะบิลด์ไม่ผ่านและบอกว่าขาดไฟล์ไหน ไฟล์ทั้งหมดรวมอยู่ในตัวโปรแกรม
+
+### 6. ข้อความเขียนเป็นคู่
 
 `("Search for a place", "ค้นหาสถานที่")` คือข้อความเดียวในสองภาษา ระบบเลือกแสดงตามภาษาของเครื่อง
 
-### 5. สิ่งที่ไม่มีชิ้นส่วนให้ วาดเองได้
-
-`canvas` และ `draw_behind` ให้พื้นที่สำหรับวาด เช่น เส้นทางของดวงอาทิตย์ หน้าปัดอุณหภูมิ และกราฟ
-
-```rust
-canvas(|ui, [x, y, w, _]| sky::draw(ui.c, Sky::PartlyCloudy, false, ui.theme.dark, [x, y, w])).size(22, 22);
-```
-
 ## โครงสร้างโปรเจกต์
-
-โปรแกรม SymKit คือ package ของ Cargo ตามมาตรฐานของ Rust เครื่องมือและ editor ของ Rust จึงใช้ได้ทันที มีไฟล์ของ SymOS
-เองไฟล์เดียวคือ `symapp.json`
 
 ```text
 weather/
-  Cargo.toml      ชื่อ รุ่น และสิ่งที่ใช้ build
-  Cargo.lock      รุ่นที่แน่นอนของทุกอย่าง
-  symapp.json     id ชื่อ สี และสิทธิ์ใน SymOS
+  symapp.json          id ชื่อ สี และสิทธิ์ใน SymOS
+  Cargo.toml           ชื่อ รุ่น และสิ่งที่ใช้ build
+  assets/icons/        ไอคอนเส้น และท้องฟ้าของทั้งสองโหมด
   src/
-    main.rs       ตัวโปรแกรมและสิ่งที่มันจำ
-    view.rs       หน้าต่าง
-    ...           เรื่องอื่น เรื่องละไฟล์
+    main.rs            ตัวโปรแกรม: สถานที่ เวลาที่ขอข้อมูลใหม่ เมนู
+    screens/home.rs    หน้าต่าง
+    components/        ชิ้นส่วนของหน้าต่าง: การ์ด กราฟ วันถัดไป หน้าปัด
+    data/              ดึงและอ่านรายงาน สถานที่ หน่วย และถ้อยคำ
 ```
 
-โปรแกรมเล็ก ๆ ใช้แค่ `Cargo.toml`, `symapp.json` และ `src/main.rs` ส่วนในโปรแกรมนี้:
-
-| ไฟล์ | หน้าที่ |
-| --- | --- |
-| `src/view.rs` | หน้าต่าง |
-| `src/drawn.rs`, `src/chart.rs`, `src/sky.rs` | ส่วนที่วาดเอง: หน้าปัด แสง กราฟ ท้องฟ้า |
-| `src/words.rs`, `src/measure.rs` | การเขียนค่าในสองภาษาและสองระบบหน่วย |
-| `src/main.rs` | ตัวโปรแกรม: สถานที่ เวลาที่ขอข้อมูลใหม่ เมนู |
-| `src/fetch.rs`, `src/report.rs` | ขอและอ่านรายงานอากาศ |
-| `src/places.rs` | สถานที่ที่บันทึกไว้ |
-| `src/demo.rs` | อากาศสมมุติสำหรับภาพและเทส |
-| `symapp.json` | id ชื่อ สี และสิทธิ์ของโปรแกรม (`network`) |
+เป็น package ของ Cargo ตามมาตรฐานของ Rust เครื่องมือและ editor ของ Rust จึงใช้ได้ทันที มีไฟล์ของ SymOS เองไฟล์เดียวคือ
+`symapp.json` โปรแกรมเล็ก ๆ ใช้แค่ `Cargo.toml`, `symapp.json` และ `src/main.rs`
 
 ## การติดตั้ง
 

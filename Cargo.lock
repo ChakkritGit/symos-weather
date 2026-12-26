@@ -710,7 +710,7 @@ dependencies = [
 [[package]]
 name = "symkit"
 version = "0.1.0"
-source = "git+https://github.com/ChakkritGit/SymOS?rev=43eab47a328720c606eb00a06453717fb5a36343#43eab47a328720c606eb00a06453717fb5a36343"
+source = "git+https://github.com/ChakkritGit/SymOS?rev=2c9a9103253cf8449f6c3a28f058d535c13fcef0#2c9a9103253cf8449f6c3a28f058d535c13fcef0"
 dependencies = [
  "cosmic-text",
  "resvg",

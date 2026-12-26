@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 15.8 70 70">
+  <defs>
+    <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#FFD36E"/><stop offset="1" stop-color="#FF9A2B"/></linearGradient>
+  </defs>
+  <circle cx="51" cy="50" r="16.5" fill="url(#sun)"/>
+  <path d="M75.00 50.00L80.00 50.00M67.97 66.97L71.51 70.51M51.00 74.00L51.00 79.00M34.03 66.97L30.49 70.51M27.00 50.00L22.00 50.00M34.03 33.03L30.49 29.49M51.00 26.00L51.00 21.00M67.97 33.03L71.51 29.49" fill="none" stroke="#FFB03F" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

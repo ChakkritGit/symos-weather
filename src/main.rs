@@ -4,16 +4,9 @@
 //!
 //! `weather demo STATE [WIDTHxHEIGHT] [ZOOM]` shows invented weather and asks nobody, for previews.
 
-mod chart;
-mod demo;
-mod drawn;
-mod fetch;
-mod measure;
-mod places;
-mod report;
-mod sky;
-mod view;
-mod words;
+mod components;
+mod data;
+mod screens;
 
 use std::{
     collections::{HashMap, HashSet},
@@ -23,6 +16,8 @@ use std::{
     time::{Duration, Instant, SystemTime},
 };
 
+use components::chart;
+use data::{demo, fetch, measure, places, report, scene, sky, words};
 use fetch::Trouble;
 use measure::{Measure, Span};
 use places::Place;
@@ -353,7 +348,7 @@ impl App for Weather {
             self.refresh(false);
         }
         let before = self.search.words.clone();
-        symkit::view::show(ui, || self.window());
+        symkit::view::show(ui, || self.home());
         if self.search.words != before {
             self.search.typed = Some(Instant::now());
         }

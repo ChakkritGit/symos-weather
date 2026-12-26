@@ -4,7 +4,7 @@
 use symkit::{form::line_right, i18n, kit, text::Style, ui::Ui};
 
 use crate::{
-    drawn::stroke,
+    components::dials::stroke,
     measure::{Mark, Measure, Span},
     report::{date_of, Report, DAY},
     say, sky,
