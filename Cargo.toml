@@ -1,12 +1,12 @@
 [package]
 name = "weather"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 publish = false
 license = "MIT"
 description = "Weather for SymOS: the first example of a program written with SymKit"
 
 [dependencies]
-symkit = { git = "https://github.com/ChakkritGit/SymOS", rev = "1b8aa309fc6f2a5b69431039be2b97f7011f0300", features = ["app"] }
+symkit = { git = "https://github.com/ChakkritGit/SymOS", rev = "8df84228a66763aa7610342c3db039ae1855e09e", features = ["app"] }
 tiny-skia = { version = "=0.12.0", default-features = false, features = ["std", "simd", "png-format"] }
 serde_json = { version = "=1.0.154", default-features = false, features = ["std"] }

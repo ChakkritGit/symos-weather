@@ -108,7 +108,7 @@ SymOS already has Weather, so nobody needs to install it. The package in
 as: one `.symapp` file, signed by its developer. Open it in Files, or in a terminal:
 
 ```sh
-symos-install --trust org.symos.weather-0.1.1.symapp
+symos-install --trust org.symos.weather-0.1.2.symapp
 ```
 
 A copy installed this way runs in a sandbox and needs SymOS 0.2: in 0.1 the sandbox keeps it from finding the weather
@@ -128,7 +128,8 @@ cargo run -- demo clear
 
 ## Where the weather comes from
 
-In Thailand from [Thai Weather](https://thai-weather.chakkritton.com/) (MET Norway, Air4Thai), elsewhere from
+In Thailand from [Thai Weather](https://thai-weather.chakkritton.com/) (MET Norway, Air4Thai), with the daily humidity and
+pressure from Open-Meteo; elsewhere from
 [Open-Meteo](https://open-meteo.com/). Names of places are GeoNames'.
 
 MIT, see [LICENSE](LICENSE).

@@ -10,7 +10,7 @@ use serde_json::Value;
 
 use crate::{
     places::Place,
-    report::{self, Report, Source},
+    report::{self, Report, Source, MEANS},
 };
 
 const THAI_WEATHER: &str = "https://thai-weather.chakkritton.com/api/v1";
@@ -62,10 +62,29 @@ fn open_meteo_url(place: &Place) -> String {
         "{OPEN_METEO}?latitude={:.2}&longitude={:.2}\
          &current=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,is_day,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl\
          &hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day,wind_speed_10m,relative_humidity_2m,uv_index,pressure_msl&forecast_hours=48\
-         &daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,wind_speed_10m_max,precipitation_sum,precipitation_probability_max\
+         &daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,wind_speed_10m_max,precipitation_sum,precipitation_probability_max,\
+         relative_humidity_2m_mean,pressure_msl_mean\
          &forecast_days=10&timezone=auto&timeformat=unixtime",
         place.lat, place.lon
     )
+}
+
+/// The daily means that Thai Weather does not give
+fn means_url(place: &Place) -> String {
+    format!(
+        "{OPEN_METEO}?latitude={:.2}&longitude={:.2}&daily=relative_humidity_2m_mean,pressure_msl_mean&forecast_days=10&timezone=Asia%2FBangkok",
+        place.lat, place.lon
+    )
+}
+
+/// A report of Thai Weather's with those means in it, when they came
+fn with_means(text: String, means: Option<String>) -> String {
+    let both = || {
+        let mut report: Value = serde_json::from_str(&text).ok()?;
+        report[MEANS] = serde_json::from_str(&means?).ok()?;
+        Some(report.to_string())
+    };
+    both().unwrap_or(text)
 }
 
 /// The report about a place, and the text it came as, to be kept. Thailand is asked of Thai Weather, whose forecast is
@@ -73,7 +92,12 @@ fn open_meteo_url(place: &Place) -> String {
 pub fn report(place: &Place) -> Result<(Report, String), Trouble> {
     if place.thai() {
         let url = format!("{THAI_WEATHER}/forecast?lat={:.2}&lon={:.2}", place.lat, place.lon);
-        if let Some(found) = get(&url).ok().and_then(|text| Some((report::thai_weather(&text)?, text))) {
+        let (text, means) = std::thread::scope(|s| {
+            let means = s.spawn(|| get(&means_url(place)).ok());
+            (get(&url).ok(), means.join().ok().flatten())
+        });
+        let text = text.map(|text| with_means(text, means));
+        if let Some(found) = text.and_then(|text| Some((report::thai_weather(&text)?, text))) {
             return Ok(found);
         }
     }
@@ -87,8 +111,10 @@ pub fn read(text: &str) -> Option<Report> {
 }
 
 /// Who is named under the figures, and their page
-pub fn credit(source: Source) -> (&'static str, &'static str) {
-    match source {
+pub fn credit(report: &Report) -> (&'static str, &'static str) {
+    let means = report.days.iter().any(|d| d.humidity.is_some());
+    match report.source {
+        Source::ThaiWeather if means => ("Thai Weather (MET Norway, Air4Thai), Open-Meteo", "https://thai-weather.chakkritton.com/"),
         Source::ThaiWeather => ("Thai Weather (MET Norway, Air4Thai)", "https://thai-weather.chakkritton.com/"),
         Source::OpenMeteo => ("Open-Meteo.com", "https://open-meteo.com/"),
     }
@@ -193,6 +219,17 @@ mod tests {
     fn a_query_goes_out_encoded() {
         assert_eq!(encoded("San José & co"), "San%20Jos%C3%A9%20%26%20co");
         assert_eq!(encoded("เลย"), "%E0%B9%80%E0%B8%A5%E0%B8%A2");
+    }
+
+    #[test]
+    fn a_day_in_thailand_has_its_means_from_the_other_service() {
+        let day = r#"{"date":"2026-12-27","tmax":31,"tmin":22,"condition":{"code": "mostly_clear"}}"#;
+        let hour = r#"{"time":"2026-12-26T17:00:00+00:00","temp":26,"condition":{"code": "mostly_clear"}}"#;
+        let text = format!(r#"{{"current":{hour},"hourly":[{hour}],"daily":[{day}]}}"#);
+        let means = r#"{"daily":{"time":["2026-12-26","2026-12-27"],"relative_humidity_2m_mean":[50,64],"pressure_msl_mean":[1010.5,1012.0]}}"#;
+        let of = |means: Option<&str>| read(&with_means(text.clone(), means.map(String::from))).unwrap().days[0].clone();
+        assert_eq!((of(Some(means)).humidity, of(Some(means)).pressure), (Some(64.0), Some(1012.0)));
+        assert_eq!((of(None).humidity, of(Some("offline")).high), (None, 31.0), "without them the rest is there");
     }
 
     #[test]

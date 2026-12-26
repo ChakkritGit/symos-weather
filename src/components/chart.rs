@@ -1,7 +1,7 @@
 //! The chosen measure over the next day or the next ten: a dash at each value on a dotted stem, one scale with quiet
 //! lines, and the exact value where the pointer is.
 
-use symkit::{form::line_right, i18n, kit, text::Style, ui::Ui};
+use symkit::{form::line_right, i18n, text::Style, ui::Ui};
 
 use crate::{
     components::dials::stroke,
@@ -35,17 +35,16 @@ pub fn draw(app: &mut Weather, ui: &mut Ui, [x, y, w, h]: [f32; 4], report: Opti
     // A day or ten
     let mut right = x + w;
     for (span, label) in [(Span::Days, say(thai, "10 days", "10 วัน")), (Span::Hours, say(thai, "24 hours", "24 ชั่วโมง"))] {
-        let usable = span == Span::Hours || measure.has_days();
         let on = app.span == span;
         let laid = ui.c.lay(ui.text, label, Style::new(12.0, 16.0, if on { 600 } else { 500 }), None);
         let pw = laid.width + 24.0;
         let (px, py, ph) = (right - pw, y + 15.0, 28.0);
         let id = format!("span {span:?}");
-        let over = if usable { ui.hover(&id, px, py, pw, ph) } else { 0.0 };
+        let over = ui.hover(&id, px, py, pw, ph);
         ui.c.rect(px, py, pw, ph, ph / 2.0, t.cell.alpha(t.cell.a * over));
         ui.c.border(px, py, pw, ph, ph / 2.0, if on { 1.4 } else { 1.0 }, if on { t.text } else { t.strong });
-        ui.c.text(ui.text, &laid, px + 12.0, py + (ph - laid.height) / 2.0, if on { t.text } else { t.sub.alpha(if usable { t.sub.a } else { kit::DISABLED }) });
-        if usable && ui.clicked(&id, px, py, pw, ph) {
+        ui.c.text(ui.text, &laid, px + 12.0, py + (ph - laid.height) / 2.0, if on { t.text } else { t.sub });
+        if ui.clicked(&id, px, py, pw, ph) {
             app.span = span;
         }
         right = px - 8.0;

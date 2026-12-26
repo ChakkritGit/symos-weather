@@ -214,6 +214,8 @@ impl Scene {
                 rain: Some(if sky.wet() { chance / 9.0 } else { 0.0 }),
                 uv: Some(self.uv * if sky.wet() { 0.6 } else { 1.0 }),
                 wind: Some(self.air.1 * (1.1 + 0.3 * (i as f32 * 1.7).sin())),
+                humidity: Some((self.air.0 + 9.0 * (i as f32 * 1.3).sin()).clamp(20.0, 99.0)),
+                pressure: Some(self.air.3 + 3.0 * (i as f32 * 0.9).sin()),
                 sunrise: Some(midnight + (self.sun.0 * HOUR as f32) as i64),
                 sunset: Some(midnight + (self.sun.1 * HOUR as f32) as i64),
                 lunar: (self.country == "TH").then(|| format!("แรม {} ค่ำ เดือน 1", i + 1)),

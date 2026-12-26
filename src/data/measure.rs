@@ -82,10 +82,6 @@ impl Measure {
         format!("{:.0}{gap}{unit}", whole(v))
     }
 
-    pub fn has_days(self) -> bool {
-        !matches!(self, Measure::Humidity | Measure::Pressure)
-    }
-
     /// Its marks over the next day or the next ten, in the region's units
     pub fn marks(self, report: &Report, span: Span, now: i64, region: &Region) -> Vec<Mark> {
         let temp = |c: f32| temperature(c, region);
@@ -112,7 +108,8 @@ impl Measure {
                         Measure::Wind => (d.wind.map(wind), None),
                         Measure::Rain => (d.chance, None),
                         Measure::Uv => (d.uv, None),
-                        Measure::Humidity | Measure::Pressure => (None, None),
+                        Measure::Humidity => (d.humidity, None),
+                        Measure::Pressure => (d.pressure, None),
                     };
                     Some(Mark { at: d.day * DAY - report.offset, value: value?, low })
                 });

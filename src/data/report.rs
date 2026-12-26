@@ -8,6 +8,8 @@ use crate::sky::Sky;
 
 pub const HOUR: i64 = 3600;
 pub const DAY: i64 = 24 * HOUR;
+/// Where a kept report of Thai Weather's has the daily means that came from Open-Meteo
+pub const MEANS: &str = "open_meteo_means";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Source {
@@ -56,6 +58,9 @@ pub struct Day {
     pub rain: Option<f32>,
     pub uv: Option<f32>,
     pub wind: Option<f32>,
+    /// The day's means
+    pub humidity: Option<f32>,
+    pub pressure: Option<f32>,
     pub sunrise: Option<i64>,
     pub sunset: Option<i64>,
     /// The day of the Thai lunar calendar, in Thai
@@ -229,9 +234,14 @@ pub fn thai_weather(text: &str) -> Option<Report> {
             pressure: number(&h["pressure"]),
         })
     });
+    // What the service does not say of a day, from the answer that was put in beside it (fetch::with_means)
+    let means = &v[MEANS]["daily"];
+    let mean = |name: &str, date: &Value| number(&means[name][means["time"].as_array()?.iter().position(|t| t == date)?]);
     let days = v["daily"].as_array()?.iter().filter_map(|d| {
         Some(Day {
             day: date(d["date"].as_str()?)?,
+            humidity: mean("relative_humidity_2m_mean", &d["date"]),
+            pressure: mean("pressure_msl_mean", &d["date"]),
             sky: sky(d)?,
             low: number(&d["tmin"])?,
             high: number(&d["tmax"])?,
@@ -300,6 +310,8 @@ pub fn open_meteo(text: &str) -> Option<Report> {
             rain: number(&d["precipitation_sum"][i]),
             uv: number(&d["uv_index_max"][i]),
             wind: number(&d["wind_speed_10m_max"][i]),
+            humidity: number(&d["relative_humidity_2m_mean"][i]),
+            pressure: number(&d["pressure_msl_mean"][i]),
             sunrise: d["sunrise"][i].as_i64().filter(|s| *s > 0),
             sunset: d["sunset"][i].as_i64().filter(|s| *s > 0),
             lunar: None,

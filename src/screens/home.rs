@@ -12,7 +12,7 @@ use crate::{
         ground, sky_image, tab,
     },
     fetch,
-    measure::{Measure, Span},
+    measure::Measure,
     scene::Scene,
     sky::Sky,
     words::{outlook, trouble},
@@ -139,12 +139,7 @@ impl Weather {
                     chosen = node.bounds();
                 }
                 if let Card::Of(measure) = card {
-                    node.on_click(|| {
-                        self.measure = measure;
-                        if !measure.has_days() {
-                            self.span = Span::Hours;
-                        }
-                    });
+                    node.on_click(|| self.measure = measure);
                 }
             }
         })
@@ -174,14 +169,14 @@ impl Weather {
                 .align(End);
                 spacer();
                 row(|| {
-                    text(s.degrees(now.temp)).display().font_size(96).fit();
+                    text(s.degrees(now.temp)).display().font_size(82).fit();
                     if let Some(feels) = now.feels {
                         column(|| {
                             text(("feels", "รู้สึก")).caption().secondary();
                             text(s.degrees(feels)).headline();
                         })
                         .spacing(0)
-                        .padding_bottom(12);
+                        .padding_bottom(10);
                     }
                 })
                 .align(End);
@@ -270,7 +265,7 @@ impl Weather {
     /// Where the figures come from, and how old they are
     fn credits(&self, s: &Scene) {
         let Some(report) = &s.report else { return };
-        let (name, address) = fetch::credit(report.source);
+        let (name, address) = fetch::credit(report);
         row(|| {
             link(filled(("Weather data by {name}", "ข้อมูลสภาพอากาศจาก {name}"), &[("name", name)]), address).footnote().color(theme().sub);
             spacer();
