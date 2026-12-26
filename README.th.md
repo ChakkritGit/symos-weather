@@ -40,7 +40,7 @@ column(|| {
 ### 2. หน้าตาเขียนต่อท้ายชิ้นส่วน
 
 ```rust
-text(label).font(12.5, 17, 500).lines(1).centred().size(w, 30).corner(15).background(t.card)
+text(label).font(12.5, 17, 500).max_lines(1).centered().size(w, 30).corner_radius(15).background(t.card)
 ```
 
 `theme()` มีสีของโหมดที่ผู้ใช้เลือก สว่างหรือมืด จึงไม่ต้องเขียนสองรอบ
@@ -54,10 +54,10 @@ tile.on_click(|| self.measure = m);
 หน้าต่างวาดใหม่เอง ข้อความที่พิมพ์ก็เข้าไปอยู่ในตัวแปรของโปรแกรมแบบเดียวกัน
 
 ```rust
-search(("Search for a place", "ค้นหาสถานที่"), &mut self.search.words)
-    .on_enter(|| self.add_first())
+search_bar(("Search for a place", "ค้นหาสถานที่"), &mut self.search.words)
+    .on_submit(|| self.add_first())
     .popover(open, || self.results())
-    .on_close(|| self.search = Search::default());
+    .on_dismiss(|| self.search = Search::default());
 ```
 
 ### 4. ข้อความเขียนเป็นคู่
@@ -66,7 +66,7 @@ search(("Search for a place", "ค้นหาสถานที่"), &mut self
 
 ### 5. สิ่งที่ไม่มีชิ้นส่วนให้ วาดเองได้
 
-`canvas` และ `behind` ให้พื้นที่สำหรับวาด เช่น เส้นทางของดวงอาทิตย์ หน้าปัดอุณหภูมิ และกราฟ
+`canvas` และ `draw_behind` ให้พื้นที่สำหรับวาด เช่น เส้นทางของดวงอาทิตย์ หน้าปัดอุณหภูมิ และกราฟ
 
 ```rust
 canvas(|ui, [x, y, w, _]| sky::draw(ui.c, Sky::PartlyCloudy, false, ui.theme.dark, [x, y, w])).size(22, 22);

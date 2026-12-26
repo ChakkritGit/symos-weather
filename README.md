@@ -40,7 +40,7 @@ A part of the window is an ordinary function, and `for` and `if` are Rust's own.
 ### 2. How a part looks is said after it
 
 ```rust
-text(label).font(12.5, 17, 500).lines(1).centred().size(w, 30).corner(15).background(t.card)
+text(label).font(12.5, 17, 500).max_lines(1).centered().size(w, 30).corner_radius(15).background(t.card)
 ```
 
 `theme()` has the colours of the look a person has chosen, light or dark, so nothing is written twice.
@@ -54,10 +54,10 @@ tile.on_click(|| self.measure = m);
 The window is drawn again by itself. What a person types goes into a field of the program the same way:
 
 ```rust
-search(("Search for a place", "ค้นหาสถานที่"), &mut self.search.words)
-    .on_enter(|| self.add_first())
+search_bar(("Search for a place", "ค้นหาสถานที่"), &mut self.search.words)
+    .on_submit(|| self.add_first())
     .popover(open, || self.results())
-    .on_close(|| self.search = Search::default());
+    .on_dismiss(|| self.search = Search::default());
 ```
 
 ### 4. Words come in pairs
@@ -66,7 +66,7 @@ search(("Search for a place", "ค้นหาสถานที่"), &mut self
 
 ### 5. What no part can draw is drawn by hand
 
-`canvas` and `behind` give a place to draw in: the sun's way, the dial of the temperature and the chart.
+`canvas` and `draw_behind` give a place to draw in: the sun's way, the dial of the temperature and the chart.
 
 ```rust
 canvas(|ui, [x, y, w, _]| sky::draw(ui.c, Sky::PartlyCloudy, false, ui.theme.dark, [x, y, w])).size(22, 22);
