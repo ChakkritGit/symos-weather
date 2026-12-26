@@ -108,7 +108,7 @@ SymOS มีแอปสภาพอากาศอยู่แล้วจึ�
 ไฟล์ `.symapp` ไฟล์เดียวที่ผู้พัฒนาลงลายเซ็น เปิดจากแอปไฟล์ หรือในเทอร์มินัล
 
 ```sh
-symos-install --trust org.symos.weather-0.1.2.symapp
+symos-install --trust org.symos.weather-0.1.3.symapp
 ```
 
 ตัวที่ติดตั้งแบบนี้ทำงานใน sandbox และต้องใช้ SymOS 0.2 เพราะ sandbox ของ 0.1 ทำให้ติดต่อบริการอากาศไม่ได้ โปรแกรมข้างใน

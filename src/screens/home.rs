@@ -79,12 +79,18 @@ impl Weather {
         });
     }
 
-    /// "Chiang Mai today"
-    fn name(&self, s: &Scene) {
+    /// "Chiang Mai today", and a button that asks for its weather anew
+    fn name(&mut self, s: &Scene) {
         row(|| {
             text(self.places[self.shown].name(s.thai)).large_title().fit();
             let today = if s.evening() { ("tonight", "คืนนี้") } else { ("today", "วันนี้") };
             text(today).large_title().secondary();
+            spacer();
+            if self.asking.contains(&self.places[self.shown].key()) {
+                stack(|| drop(spinner())).size(30, 30);
+            } else {
+                icon_button(Icons::Refresh).help(("Refresh", "รีเฟรช")).on_click(|| self.act("refresh", self.shown));
+            }
         })
         .padding_horizontal(SIDE);
     }
