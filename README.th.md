@@ -101,6 +101,19 @@ weather/
 | `src/demo.rs` | อากาศสมมุติสำหรับภาพและเทส |
 | `symapp.json` | id ชื่อ สี และสิทธิ์ของโปรแกรม (`network`) |
 
+## การติดตั้ง
+
+SymOS มีแอปสภาพอากาศอยู่แล้วจึงไม่จำเป็นต้องติดตั้ง แพ็กเกจใน
+[Releases](https://github.com/ChakkritGit/symos-weather/releases) มีไว้เป็นตัวอย่างว่าโปรแกรมของ SymOS แจกจ่ายอย่างไร:
+ไฟล์ `.symapp` ไฟล์เดียวที่ผู้พัฒนาลงลายเซ็น เปิดจากแอปไฟล์ หรือในเทอร์มินัล
+
+```sh
+symos-install --trust org.symos.weather-0.1.0.symapp
+```
+
+ตัวที่ติดตั้งแบบนี้ทำงานใน sandbox และต้องใช้ SymOS 0.2 เพราะ sandbox ของ 0.1 ทำให้ติดต่อบริการอากาศไม่ได้ โปรแกรมข้างใน
+คือ `bin/weather` ไม่มีนามสกุล เหมือนโปรแกรมทั่วไปบน Linux
+
 ## การ build
 
 ต้องมี Rust, Linux ที่ใช้ Wayland และ SymKit ซึ่งจะเปิดเป็นสาธารณะพร้อม SymKit SDK 1.0 ก่อนถึงตอนนั้น dependency ใน

@@ -7,6 +7,6 @@ license = "MIT"
 description = "Weather for SymOS: the first example of a program written with SymKit"
 
 [dependencies]
-symkit = { git = "https://github.com/ChakkritGit/SymOS", rev = "d02a07c26c38b223cf2132cb26b185587db4c5e7", features = ["app"] }
+symkit = { git = "https://github.com/ChakkritGit/SymOS", rev = "964004d58a88f5f64558a9e27f73d9661d0609b1", features = ["app"] }
 tiny-skia = { version = "=0.12.0", default-features = false, features = ["std", "simd", "png-format"] }
 serde_json = { version = "=1.0.154", default-features = false, features = ["std"] }

@@ -101,6 +101,19 @@ A small program needs no more than `Cargo.toml`, `symapp.json` and `src/main.rs`
 | `src/demo.rs` | Invented weather for pictures and tests |
 | `symapp.json` | Its id, its names, its colour, and what it may do (`network`) |
 
+## Installing it
+
+SymOS already has Weather, so nobody needs to install it. The package in
+[Releases](https://github.com/ChakkritGit/symos-weather/releases) is there to show what a SymOS program is given to others
+as: one `.symapp` file, signed by its developer. Open it in Files, or in a terminal:
+
+```sh
+symos-install --trust org.symos.weather-0.1.0.symapp
+```
+
+A copy installed this way runs in a sandbox and needs SymOS 0.2: in 0.1 the sandbox keeps it from finding the weather
+service. The program inside, `bin/weather`, has no extension, as programs on Linux have none.
+
 ## Building it
 
 It needs Rust and Linux with Wayland, and SymKit, which will be public with the SymKit SDK 1.0. Until then the dependency
