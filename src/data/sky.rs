@@ -1,10 +1,13 @@
 //! What the sky does: its kinds, their names and their pictures (assets/icons/skies).
 
+use std::{cell::RefCell, collections::HashMap, rc::Rc};
+
 use symkit::{
-    i18n,
-    paint::{hex, Rgba},
+    icons, i18n,
+    paint::{hex, Canvas, Rgba},
     svg,
 };
+use tiny_skia::Pixmap;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Sky {
@@ -104,6 +107,21 @@ impl Sky {
     /// Something falls
     pub fn wet(self) -> bool {
         matches!(self, Sky::LightRain | Sky::Rain | Sky::HeavyRain | Sky::Storm | Sky::Sleet | Sky::Snow)
+    }
+}
+
+type Key = (Sky, bool, bool, u32);
+
+thread_local!(static PICTURES: RefCell<HashMap<Key, Option<Rc<Pixmap>>>> = RefCell::default());
+
+/// The picture of a sky on a canvas of one's own, `size` on a side with its corner at (x, y). The desktop's widget uses
+/// it too (symshell).
+pub fn draw(c: &mut Canvas, sky: Sky, night: bool, dark: bool, [x, y, size]: [f32; 3]) {
+    let px = (size * c.scale).round() as u32;
+    let made = || icons::from_svg(sky.picture(night, dark), px).map(Rc::new);
+    let picture = PICTURES.with_borrow_mut(|all| all.entry((sky, night, dark, px)).or_insert_with(made).clone());
+    if let Some(picture) = picture {
+        c.put(&picture, x, y);
     }
 }
 

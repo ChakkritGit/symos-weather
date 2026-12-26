@@ -7,7 +7,7 @@ pub mod dials;
 pub mod ground;
 
 use symkit::{
-    paint::{hex, Canvas, Rgba},
+    paint::{hex, Rgba},
     prelude::*,
 };
 
@@ -18,14 +18,6 @@ pub const WHITE: Rgba = hex(0xFFFFFF);
 /// A sky's picture
 pub fn sky_image(sky: Sky, night: bool) -> Node {
     image(Svg(sky.picture(night, theme().dark)))
-}
-
-/// The same on a canvas of one's own, for a dark ground: x, y and its size
-pub fn sky_picture(c: &mut Canvas, sky: Sky, [x, y, size]: [f32; 3]) {
-    let px = (size * c.scale).round() as u32;
-    if let Some(picture) = symkit::icons::from_svg(sky.picture(false, true), px) {
-        c.put(&picture, x, y);
-    }
 }
 
 /// A name on a pill, one of a few of which one is shown

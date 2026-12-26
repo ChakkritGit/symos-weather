@@ -12,12 +12,12 @@ use symkit::{
 use tiny_skia::Pixmap;
 
 use crate::{
-    components::{ground::blob, sky_picture},
+    components::ground::blob,
     measure::{degrees, whole},
     report::{date_of, Day, DAY},
     say,
     scene::Scene,
-    sky::Sky,
+    sky::{self, Sky},
 };
 
 /// How wide a day's card is, and the room to the next
@@ -57,7 +57,7 @@ fn day_card(ui: &mut Ui, day: &Day, i: usize, h: f32, region: &symkit::prefs::Re
     let laid = c.lay(ui.text, &format!("{date} {}", i18n::month(thai, month as usize - 1)), Style::new(11.0, 15.0, 500), None);
     c.text(ui.text, &laid, 12.0, 28.0, white.alpha(0.86));
     let size = (h - 104.0).clamp(36.0, 52.0);
-    sky_picture(&mut c, day.sky, [(DAY_W - size) / 2.0, 46.0 + (h - 104.0 - size) / 2.0, size]);
+    sky::draw(&mut c, day.sky, false, true, [(DAY_W - size) / 2.0, 46.0 + (h - 104.0 - size) / 2.0, size]);
     let high = c.lay(ui.text, &degrees(day.high, region), Style::new(21.0, 26.0, 600).tracking(-0.02), None);
     c.text(ui.text, &high, 12.0, h - 53.0, white);
     let low = c.lay(ui.text, &degrees(day.low, region), Style::new(13.0, 18.0, 500), None);

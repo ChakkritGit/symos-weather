@@ -87,7 +87,10 @@ impl Weather {
             text(today).large_title().secondary();
             spacer();
             if self.asking.contains(&self.places[self.shown].key()) {
-                stack(|| drop(spinner())).size(30, 30);
+                stack(|| {
+                    spinner();
+                })
+                .size(30, 30);
             } else {
                 icon_button(Icons::Refresh).help(("Refresh", "รีเฟรช")).on_click(|| self.act("refresh", self.shown));
             }
